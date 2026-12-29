@@ -7,6 +7,7 @@ import java.text.SimpleDateFormat;
 import org.json.*;
 final class Clock {
  static final String CHANNEL="activity-alarm-v1";
+ static final String BANNER="unlocked-reminders-v1";
  static SharedPreferences db(Context c){return c.getSharedPreferences("alarm",0);}
  static AlarmManager am(Context c){return c.getSystemService(AlarmManager.class);}
  static NotificationManager nm(Context c){return c.getSystemService(NotificationManager.class);}
@@ -16,6 +17,11 @@ final class Clock {
   channel.setSound(null,null);
   channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
   nm(c).createNotificationChannel(channel);
+  NotificationChannel banner=new NotificationChannel(BANNER,"Reminder banners",NotificationManager.IMPORTANCE_HIGH);
+  banner.setDescription("Quiet pop-ups while the screen is unlocked");
+  banner.setSound(null,null);
+  banner.enableVibration(false);
+  nm(c).createNotificationChannel(banner);
  }
  static boolean alerts(Context c){
   NotificationChannel channel=nm(c).getNotificationChannel(CHANNEL);
@@ -65,9 +71,11 @@ final class Clock {
  }
  static String format(long instant,String pattern){return new SimpleDateFormat(pattern,Locale.US).format(new Date(instant));}
  static PendingIntent ring(Context c){
-  return PendingIntent.getForegroundService(c,1,new Intent(c,Sound.class).setAction("ring"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+  return PendingIntent.getBroadcast(c,1,new Intent(c,ReminderReceiver.class).setAction("ring"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
  }
  static synchronized void schedule(Context c){
+  PendingIntent legacy=PendingIntent.getForegroundService(c,1,new Intent(c,Sound.class).setAction("ring"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_NO_CREATE);
+  if(legacy!=null){am(c).cancel(legacy);legacy.cancel();}
   PendingIntent next=ring(c);
   am(c).cancel(next);
   if(!ready(c))return;
@@ -76,6 +84,24 @@ final class Clock {
   if(row==null)return;
   PendingIntent show=PendingIntent.getActivity(c,2,new Intent(c,Main.class).setAction("clock"),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
   try{am(c).setAlarmClock(new AlarmManager.AlarmClockInfo(Math.max(row.when,now+200),show),next);}catch(SecurityException ignored){}
+ }
+ static boolean unlocked(Context c){
+  return Plan.bannerOnly(c.getSystemService(android.os.PowerManager.class).isInteractive(),
+   c.getSystemService(KeyguardManager.class).isKeyguardLocked(),true);
+ }
+ static boolean bannerOnly(Context c){return db(c).getBoolean("bannerOnly",true);}
+ static synchronized List<Plan.Entry> takeBanner(Context c){
+  List<Plan.Entry> matches=Plan.ready(candidates(c),System.currentTimeMillis());
+  Set<String> keys=new HashSet<>();
+  for(Plan.Entry e:matches)keys.add(e.key);
+  if(!keys.isEmpty())update(c,keys,0);
+  schedule(c);
+  return matches;
+ }
+ static synchronized void snoozeBanner(Context c,List<String> keys){
+  if(!enabled(c))return;
+  update(c,new HashSet<>(keys),System.currentTimeMillis()+Plan.SNOOZE);
+  schedule(c);
  }
  static synchronized String consume(Context c){
   if(!ready(c))return "";
@@ -113,7 +139,9 @@ final class Clock {
  static synchronized String status(Context c){
   try{
    Plan.Entry e=Plan.next(candidates(c),System.currentTimeMillis());
-   return new JSONObject().put("enabled",enabled(c)).put("notify",alerts(c)).put("exact",exact(c)).put("screen",full(c)).put("next",e==null?"":format(e.when,"MMM d, h:mm a")).toString();
+   NotificationChannel banner=nm(c).getNotificationChannel(BANNER);
+   return new JSONObject().put("bannerOnly",bannerOnly(c)).put("banners",banner!=null&&banner.getImportance()>=NotificationManager.IMPORTANCE_HIGH)
+    .put("enabled",enabled(c)).put("notify",alerts(c)).put("exact",exact(c)).put("screen",full(c)).put("next",e==null?"":format(e.when,"MMM d, h:mm a")).toString();
   }catch(Exception ex){return "{}";}
  }
 }

@@ -17,6 +17,7 @@ import java.util.*;
 public class Main extends Activity {
  private static final String URL="https://appassets.androidplatform.net/index.html";
  private WebView web;
+ private Updates updates;
  private ValueCallback<Uri[]> picker;
  private PermissionRequest camera;
  private String download;
@@ -26,6 +27,7 @@ public class Main extends Activity {
  private void toast(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
  public void onCreate(Bundle saved){
   super.onCreate(saved);
+  updates=new Updates(this);
   Clock.init(this);openSettings="clock".equals(getIntent().getAction());
   FrameLayout root=new FrameLayout(this);
   if(Build.VERSION.SDK_INT>=30){
@@ -37,6 +39,8 @@ public class Main extends Activity {
   }
   web=new WebView(this);root.addView(web);setContentView(root);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMediaPlaybackRequiresUserGesture(false);
+  // The updater alone uses the network. Calendar records stay in the offline WebView.
+  s.setBlockNetworkLoads(true);
   s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   web.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest request){return true;}
@@ -79,9 +83,9 @@ public class Main extends Activity {
  }
  public void onBackPressed(){goBack();}
  public void onNewIntent(Intent i){super.onNewIntent(i);if("clock".equals(i.getAction()))run("clockSettings()");}
- public void onResume(){super.onResume();if(web!=null){web.onResume();run("window.refreshClock?.()");}}
- public void onPause(){if(web!=null)web.onPause();super.onPause();}
- public void onDestroy(){if(web!=null){web.removeJavascriptInterface("WardAndroid");web.destroy();web=null;}super.onDestroy();}
+ public void onResume(){super.onResume();if(web!=null){web.onResume();run("window.refreshClock?.()");}updates.resume();}
+ public void onPause(){updates.pause();if(web!=null)web.onPause();super.onPause();}
+ public void onDestroy(){updates.close();if(web!=null){web.removeJavascriptInterface("WardAndroid");web.destroy();web=null;}super.onDestroy();}
  public void onRequestPermissionsResult(int code,String[] names,int[] grants){
   super.onRequestPermissionsResult(code,names,grants);
   if(code==11&&camera!=null){
@@ -91,6 +95,7 @@ public class Main extends Activity {
  }
  protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
+  if(request==Updates.INSTALL_ACCESS){updates.returnedFromSettings();return;}
   Uri uri=result==RESULT_OK&&data!=null?data.getData():null;
   if(request==12&&picker!=null){
    if(uri!=null&&!"content".equals(uri.getScheme()))uri=null;
@@ -103,7 +108,10 @@ public class Main extends Activity {
  }
  private void permission(String k){
   try{
-   if("notify".equals(k)){
+   if("banner".equals(k)){
+    startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+     .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,Clock.BANNER));
+   }else if("notify".equals(k)){
     if(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS)&&!Clock.db(this).getBoolean("asked",false)){
      Clock.db(this).edit().putBoolean("asked",true).apply();
      requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},10);return;
@@ -115,6 +123,9 @@ public class Main extends Activity {
   }catch(Exception ex){startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,appUri));}
  }
  public class Bridge{
+  @JavascriptInterface public String version(){return updates.version();}
+  @JavascriptInterface public void checkUpdate(){runOnUiThread(()->updates.check(true));}
+  @JavascriptInterface public void bannerOnly(boolean on){Clock.db(Main.this).edit().putBoolean("bannerOnly",on).apply();}
   @JavascriptInterface public void sync(String payload){Clock.sync(Main.this,payload);}
   @JavascriptInterface public String status(){return Clock.status(Main.this);}
   @JavascriptInterface public boolean test(){return Clock.test(Main.this);}

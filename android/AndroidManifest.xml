@@ -1,5 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ph.ward6.clerkcalendar" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ph.ward6.clerkcalendar" android:versionCode="3" android:versionName="1.1.0">
  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36"/>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
@@ -16,6 +18,8 @@
   </activity>
   <activity android:name=".Ring" android:launchMode="singleTask" android:taskAffinity="ph.ward6.clerkcalendar.ring" android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true" android:exported="false"/>
   <service android:name=".Sound" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+  <receiver android:name=".ReminderReceiver" android:exported="false"/>
+  <receiver android:name=".InstallResult" android:exported="false"/>
   <receiver android:name=".Restorer" android:exported="false">
    <intent-filter>
     <action android:name="android.intent.action.BOOT_COMPLETED"/>

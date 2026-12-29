@@ -24,7 +24,7 @@ public class Sound extends Service {
    .setContentIntent(tap).setVisibility(Notification.VISIBILITY_PUBLIC)
    .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"Snooze 5 min",button("snooze",4)).build())
    .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon)null,"Dismiss",button("dismiss",5)).build());
-  if(Clock.full(this))b.setFullScreenIntent(tap,true);
+  if(!Clock.unlocked(this)&&Clock.full(this))b.setFullScreenIntent(tap,true);
   return b.build();
  }
  public int onStartCommand(Intent i,int flags,int startId){

@@ -4,6 +4,9 @@ import java.util.*;
 
 final class Plan {
  static final long HOUR=3600000L, SNOOZE=300000L;
+ static boolean bannerOnly(boolean interactive,boolean locked,boolean preference){
+  return interactive && !locked && preference;
+ }
  static final class Entry {
   final String key,title;
   final long when;

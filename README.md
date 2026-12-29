@@ -4,7 +4,17 @@ Calendar at mga paalala para sa Ward 6. Isang prototype na gumagana sa browser a
 
 [Web calendar](https://vlad072002.github.io/ClerkCalendar/) · [Download Android APK](https://github.com/Vlad072002/ClerkCalendar/releases/latest/download/ClerkCalendar.apk) · [Gabay sa paggamit](https://github.com/Vlad072002/ClerkCalendar/releases/latest/download/ClerkCalendar-design.pdf)
 
-![Ward 6 calendar with sample schedules](docs/calendar.png)
+**v1.1.0** · Walang nakaabang na activities, reminders, o member records sa unang bukas. Sa pag-update mula v1.0, awtomatikong aalisin ang mga orihinal na halimbawa. Mananatili ang mga entry na ginawa, in-edit, o in-import mo. I-install ang update sa ibabaw ng lumang app para manatili ang lokal na data.
+
+![Ward 6 calendar on first launch](docs/calendar.png)
+
+## Update sa Android
+
+Kung v1.0 ang naka-install, kunin ang v1.1.0 APK sa link sa itaas at i-install ito bilang update. Hindi kailangang i-uninstall ang lumang app.
+
+Simula sa v1.1.0, awtomatikong titingnan ng app ang pinakabagong stable release sa GitHub sa pagbukas o pagbalik sa app, hanggang isang beses kada oras pagkatapos ng matagumpay na check. Kung may mas bagong bersyon, piliin ang **Update now** o **Later**. Ang app ang magda-download at magsusuri ng APK. Kung hingin ng Android, payagan ang ClerkCalendar na magbukas ng installer. Kumpirmahin ang update sa Android.
+
+Upang mag-check agad, pindutin ang **WC**, pagkatapos ang **Check for updates**. Kailangan ng internet para sa update. Walang isinasamang calendar o member data sa request.
 
 ## Subukan ang app
 
@@ -22,7 +32,11 @@ Manual ang transfer. Kailangang ulitin ang pag-scan para sa mga pagbabago. Maa-u
 
 ## Android alarm
 
-Pindutin ang **Set up Android alarms**. Payagan ang notifications, Alarms & reminders at full-screen alerts kung available. Gamitin ang **Test alarm in 10 seconds** at suriin ang alarm volume. Tumutunog ito isang oras bago ang totoong schedule. Kung wala nang isang oras bago ang event nang idagdag ito, tutunog sa oras ng event. May 5-minute snooze, Dismiss at awtomatikong paghinto makalipas ang 10 minuto. Walang tunog mula sa sample records. Sa browser, puwede mong i-save ang personal calendar file.
+Pindutin ang **Set up Android alarms**. Payagan ang notifications, Alarms & reminders at full-screen alerts kung available. Para sa event na idinagdag nang wala pang isang oras bago magsimula, sa oras ng event ang paalala.
+
+- Kapag ginagamit ang phone, **Banner only while using my phone** ang default. Notification lang ang ipapadala habang unlocked. Maaaring itago ng Game Mode o Do Not Disturb ang banner.
+- Kapag naka-lock o patay ang screen, tutunog ang alarm. May 5-minute snooze, Dismiss at awtomatikong paghinto makalipas ang 10 minuto.
+- Gamitin ang **Test alarm in 10 seconds** habang unlocked para sa banner. Ulitin habang naka-lock para sa tunog. Sa web, puwede mong i-save ang personal calendar file.
 
 ## Privacy
 
@@ -57,4 +71,6 @@ javac -d android/clocktest android/src/Plan.java android/ClockTest.java
 java -ea -cp android/clocktest ph.ward6.clerkcalendar.ClockTest
 ```
 
-The APK signature, browser workflows, QR image transfer and alarm timing logic were checked. Physical-device sound, lock screen behavior and camera capture still need device testing.
+For later releases, keep the application ID and signing key, increase the Android version code, and match the three-part version name to a stable GitHub tag such as v1.1.0. Upload the signed APK as ClerkCalendar.apk. The updater checks the GitHub release digest, package name, version code and signing certificate before opening Android’s installer.
+
+The APK signature, upgrade data, browser workflows, QR image transfer, alert selection and GitHub release download were checked. The Android installer flow, banners, audio and camera have not been verified on a physical device.

@@ -48,42 +48,19 @@ const pending=()=>events.filter(e=>privateItem(e)&&e.type!=='audit'&&!e.done).so
 const alerts=()=>pending().filter(e=>due(e)<=today);
 const shown=()=>events.filter(e=>e.type!=='audit'&&(filter==='all'||cat(e)===filter));
 const find=id=>events.find(e=>e.id===id);
-function seed(){
- const list=[];
- const add=(type,date,time,more)=>list.push({id:uid(),type,date,time,duration:60,sample:true,notes:'',place:'',...more});
- for(let k=-1;k<=1;k++){
-  let f=nextMonth(today,k),last=shift(nextMonth(f,1),-1);
-  for(let s=shift(f,(7-asDate(f).getDay())%7);s<=last;s=shift(s,7))
-   add('sacrament',s,'09:00',{place:'Chapel',conduct:'Bro. Miguel Santos',prayer:'Sis. Liza Cruz',speakers:'Bro. Leo Ramos, Sis. Eva Tan',hymns:'2, 193, 85',closing:'Bro. Ben Flores'});
-  const sample=[
-   [2,'youth','Youth Night','18:00','Cultural Hall'],[4,'rs','RS Workshop','15:00','RS Room'],[6,'ysa','YSA Social','17:00','Cultural Hall'],
-   [7,'eq','EQ Service','08:00','Ward Court'],[8,'yw','YW Activity','16:00','Young Women Room'],[10,'ward','Ward Council','18:30','Clerk’s Office'],[12,'youth','Sports Fest','08:00','Ward Court'],
-   [15,'rs','Service Day','10:00','Barangay Hall'],[17,'ysa','YSA Institute','18:30','Classroom 2'],[19,'ward','Ward Social','17:00','Cultural Hall'],
-   [22,'youth','Youth Day','16:00','Ward Court'],[23,'yw','Craft Night','17:30','Classroom 1'],[26,'rs','RS Meetup','15:00','RS Room'],
-   [28,'ward','Family Night','18:00','Cultural Hall'],[30,'ysa','YSA Forum','18:30','Chapel']
-  ];
-  for(const [n,org,title,t,p] of sample){
-   let dt=shift(f,n-1); if(dt<=last&&dt!==today&&dt!==dateOf(1)&&dt!==dateOf(2))add('activity',dt,t,{org,title,place:p});
-  }
- }
- const examples=[
- [0,'youth','Youth Night','18:00','Cultural Hall'],
- [1,'rs','RS Activity','15:00','RS Room'],
- [2,'ysa','YSA Meetup','18:30','Cultural Hall']
- ];
- for(const [n,org,title,t,p] of examples)add('activity',dateOf(n),t,{org,title,place:p});
- add('calling',today,'10:00',{member:'Ana Reyes',role:'Primary Teacher',lead:0,duration:30});
- add('baptism',dateOf(1),'14:00',{member:'Carlo Mendoza',place:'Baptismal Font',lead:1});
- add('calling',dateOf(5),'10:30',{member:'Paolo Garcia',role:'Ward Music Leader',lead:1,duration:30});
- add('baptism',dateOf(12),'15:00',{member:'Sofia Lim',place:'Baptismal Font',lead:1});
- add('calling',dateOf(-19),'11:00',{member:'Maria Flores',role:'Relief Society Teacher',lead:0,called:true,setApart:true,setApartDate:dateOf(-18),performedBy:'Bro. Luis Tan',done:true,duration:30});
- add('baptism',dateOf(-12),'14:00',{member:'Marco Santos',place:'Baptismal Font',lead:1,done:true});
- add('ordinance',dateOf(6),'11:00',{member:'Leo Cruz',ordinance:'Confirmation',place:'Chapel',lead:1});
- add('audit',today,'',{member:'Lia Ramos',items:[{label:'Email',value:'',checked:true},{label:'Phone number',value:'',checked:false},{label:'Address',value:'',checked:false}]});
- return list.sort(cmp)
+// v1.0 bundled unedited examples carry sample:true. An explicit edit clears
+// that flag. Imported schedules carry an alarm preference or shared note.
+function originalExample(e){
+ return e?.sample===true && !('alarm' in e) && !('sharedNote' in e) && !e.notes
 }
-let events;
-try{const data=localStorage.getItem(key);events=data?JSON.parse(data):seed();if(!data)localStorage.setItem(key,JSON.stringify(events))}catch{events=events||seed();volatile=true}
+let events=[];
+try{
+ const raw=localStorage.getItem(key);
+ const saved=raw===null?[]:JSON.parse(raw);
+ if(!Array.isArray(saved))throw Error('Invalid record list');
+ events=saved.filter(e=>!originalExample(e));
+ if(raw===null||saved.length!==events.length)localStorage.setItem(key,JSON.stringify(events))
+}catch{volatile=true}
 const phone=window.WardAndroid;
 function syncClock(){
  if(!phone)return;
@@ -101,13 +78,17 @@ function clockSettings(){
  const s=clockStatus();
  const perm=(key,text,yes)=>'<button class="perm" data-act="permission" data-id="'+key+'">'+text+'<span class="'+(yes?'ok':'')+'">'+(yes?'Allowed':'Allow')+ic('chevron-right',16)+'</span></button>';
  const ready=s.enabled&&s.exact&&s.notify;
- modal('Android alarms','<label class="tick"><input id="masterAlarm" type="checkbox" '+(s.enabled?'checked':'')+'>Ring 1 hour before events</label><p>Real schedules only. If you add an event less than an hour ahead, it rings at the start time.</p>'+
+ modal('Android alarms','<label class="tick"><input id="masterAlarm" type="checkbox" '+(s.enabled?'checked':'')+'>Remind me 1 hour before events</label><p>If you add an event less than an hour ahead, the reminder comes at the start time.</p>'+
+ '<label class="tick"><input id="bannerOnly" type="checkbox" '+(s.bannerOnly!==false?'checked':'')+'>Banner only while using my phone</label>'+
+ '<p>While unlocked, show a quiet notification without opening the app. When locked or the screen is off, ring the alarm.</p>'+
+ (s.bannerOnly!==false?perm('banner','Reminder banners',s.banners):'')+
  perm('notify','Notifications',s.notify)+perm('exact','Alarms &amp; reminders',s.exact)+perm('screen','Full-screen alerts',s.screen)+
- '<p>Use your phone’s alarm volume. Dismiss or snooze for 5 minutes. Ringing stops after 10 minutes.</p>'+
+ '<p>Lock your phone to test the alarm sound. You can dismiss or snooze for 5 minutes. Ringing stops after 10 minutes.</p>'+
  note('bell-ring',ready?(s.next?'Next alarm · '+esc(s.next):'No upcoming alarms. Add a schedule or test the sound.'):'Enable alarms, notifications and Alarms &amp; reminders first.')+
  '<button class="btn primary fullbutton" id="testClock" '+(!ready?'disabled':'')+'>'+ic('bell-ring',18)+'Test alarm in 10 seconds</button>'+
  '<p class="small" id="clockNotice" role="status"></p>'+button('transfer','','Import schedule','calendar-plus','fullbutton'),'clockdialog');
  $('#masterAlarm').onchange=ev=>{phone.enable(ev.target.checked);clockSettings()};
+ $('#bannerOnly').onchange=ev=>{phone.bannerOnly(ev.target.checked);clockSettings()};
  $('#testClock').onclick=()=>{$('#clockNotice').textContent=phone.test()?'Alarm set. Wait 10 seconds.':'Check alarm permissions first.'};
 }
 window.refreshClock=()=>{if(!phone)return;refreshDate();syncClock();const s=$('.clockstrip');if(s)s.outerHTML=clockStrip();if(dialog.open&&dialog.classList.contains('clockdialog'))clockSettings()};
@@ -376,7 +357,7 @@ function recordList(){
  const items=events.filter(e=>e.type===view&&[e.member,e.place,e.role,e.ordinance,e.performedBy,e.speakers,e.conduct,e.prayer,e.closing,e.date,full(e.date),e.items?.map(i=>i.label).join(' ')].join(' ').toLowerCase().includes(q));
  const past=e=>view==='sacrament'?new Date(e.date+'T'+e.time+':00').getTime()+e.duration*60000<Date.now():!!e.done;
  const current=items.filter(e=>!past(e)&&(status!=='called'||e.called)&&(status!=='uncalled'||!e.called)),history=items.filter(past).reverse();
- const empty={audit:'Add a member to start a checklist of missing information.',ordinance:'Add an ordinance to schedule it and record who performed it.'};
+ const empty={sacrament:'No sacrament meetings yet.',calling:'No callings yet.',baptism:'No baptisms yet.',audit:'Add a member to start a checklist of missing information.',ordinance:'Add an ordinance to schedule it and record who performed it.'};
  $('#rows').innerHTML=(current.length&&status!=='done'?'<h4>'+(view==='sacrament'?'Upcoming':view==='audit'?'Needs information':'Pending')+'</h4>'+agenda(current):'')+(history.length&&['all','done'].includes(status)?'<h4>'+(view==='sacrament'?'Past':'Completed')+'</h4>'+agenda(history):'')||'<p class="empty">'+(!q&&status==='all'&&empty[view]?empty[view]:'No matching records.')+'</p>'
 }
 function dayBody(s){
@@ -608,12 +589,12 @@ function showReminders(){
  (done.length?'<details><summary>Completed ('+done.length+')</summary>'+agenda(done)+'</details>':''))
 }
 function profile(){
- modal('Ward Clerk','<div class="guide"><div class="brand">'+logo+'ClerkCalendar</div><p>Ward 6 · Interactive prototype</p>'+
+ modal('Ward Clerk','<div class="guide"><div class="brand">'+logo+'ClerkCalendar</div><p>Ward 6 · '+(phone?.version?'Android v'+esc(phone.version()):'Interactive prototype')+'</p>'+
+ (phone?.checkUpdate?button('update','','Check for updates','download','fullbutton'):'')+
  (phone?button('clock','','Android alarm settings','bell-ring','fullbutton'):'')+button('transfer','','Import schedule','calendar-plus','fullbutton')+
  '<h3>Gabay sa paggamit</h3><p>Pumili ng petsa sa calendar o gamitin ang <b>Add event</b>. Piliin ang Activity, Sacrament meeting, Calling, Baptism, o Ordinance.</p><p>Sa <b>bell</b> makikita ang mga paalala. Sa Callings, i-check ang <b>Called</b> at <b>Set apart / Blessed</b> kapag nagawa na ang bawat hakbang. Ilagay ang pangalan at petsa, pagkatapos ay <b>Save progress</b>.</p><p>Sa <b>Members Audit</b>, pumili ng <b>Add member</b>. Idagdag ang mga kailangang impormasyon at i-check ang <b>Received</b> kapag natanggap mo na.</p><p>Sa <b>Share schedule</b>, pumili ng petsa at grupo. Hindi kasama ang callings, baptisms, ordinances, members audit, meeting program, at private notes.</p>'+
  note('shield-check','Sa device na ito lang naka-save ang data. Walang login o sync sa ibang device. Gumamit muna ng halimbawang pangalan. Sa APK, i-on ang Android alarms. Sa browser, puwedeng mag-save ng personal calendar alert.')+
- '<h3>Sample records</h3><p>Keep entries you created or edited. Clear only the original examples to start your calendar.</p>'+
- (events.some(e=>e.sample)?button('clear','','Clear sample data','trash-2'):button('restore','','Add sample data','rotate-ccw'))+'</div>')
+ '</div>')
 }
 function jump(){
  const names={};for(let n=1;n<=12;n++)names['m'+pad(n)]=format('2025-'+pad(n)+'-01',{month:'long'});
@@ -713,6 +694,7 @@ document.addEventListener('click',ev=>{
  case 'share':share(id);return;
  case 'alerts':showReminders();return;
  case 'profile':profile();return;
+ case 'update':if(phone?.checkUpdate)phone.checkUpdate();return;
  case 'clock':clockSettings();return;
  case 'permission':phone.permission(id);return;
  case 'transfer':transfer();return;
@@ -722,14 +704,11 @@ document.addEventListener('click',ev=>{
  case 'alarm':download(calendarFile([e],true),'Ward-6-Reminder.ics');b.textContent='Import the .ics file in your calendar';return;
  case 'remove':modal('Delete this record?','<p>'+esc(e.member||nameOf(e))+' · '+full(e.date)+'</p><p>This cannot be undone.</p><div class="formfoot">'+button('detail',id,'Cancel')+button('delete',id,'Delete','trash-2','red')+'</div>');return;
  case 'delete':events=events.filter(o=>o.id!==id);dialog.close();save();notify('Record deleted');return;
- case 'clear':modal('Clear sample data?','<p>Your own entries and edits will stay. The original examples will be removed.</p><div class="formfoot">'+button('profile','','Cancel')+button('clearnow','','Clear samples','trash-2','red')+'</div>');return;
- case 'clearnow':events=events.filter(o=>!o.sample);dialog.close();save();notify('Sample records cleared');return;
- case 'restore':events=events.concat(seed());dialog.close();save();notify('Sample records added');return;
  }
  render()
 });
 dialog.addEventListener('click',ev=>{if(ev.target===dialog){const rect=dialog.getBoundingClientRect();if(ev.clientX<rect.left||ev.clientX>rect.right||ev.clientY<rect.top||ev.clientY>rect.bottom)dialog.close()}});
-window.addEventListener('storage',ev=>{if(ev.key===key&&ev.newValue){events=JSON.parse(ev.newValue);dialog.close();render();notify('Updated from another tab')}});
+window.addEventListener('storage',ev=>{if(ev.key===key&&ev.newValue){events=JSON.parse(ev.newValue).filter(e=>!originalExample(e));dialog.close();syncClock();render();notify('Updated from another tab')}});
 setInterval(refreshDate,30000);
 document.addEventListener('visibilitychange',refreshDate);
 syncClock();

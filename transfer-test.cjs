@@ -43,8 +43,10 @@ assert((await b.evaluate(()=>window.scheduled)).some(x=>x.title==='EQ Meetup'));
 await scan(b,images);await b.click('#acceptFile');assert.equal((await rows(b)).filter(x=>x.title==='EQ Meetup').length,1);
 console.log('Single code transfer, note, no duplicate and native bridge passed');
 await a.keyboard.press('Escape');
+// Generate the larger batch inside the test instead of relying on startup examples.
+for(let n=0;n<20;n++)await add(a,'Activity '+n,'youth',String(n+1).padStart(2,'0')+':00');
 await a.click('[data-act=share]');let pending=a.waitForEvent('download');await a.click('#ics');const ics=await (await pending).path();
-await a.click('#sendQR');await a.click('#buildQR');const multi=await dataImages(a);console.log('QR pages',multi.length);
+await a.click('#sendQR');await a.click('#buildQR');const multi=await dataImages(a);assert(multi.length>1);console.log('QR pages',multi.length);
 await scan(b,multi);await b.click('#acceptFile');
 assert.equal((await rows(b)).filter(x=>x.title==='EQ Meetup').length,1);
 await b.click('[data-act=scan]');await b.click('[data-act=transfer]');await b.setInputFiles('#importFile',ics);await b.click('#acceptFile');

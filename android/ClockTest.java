@@ -3,6 +3,10 @@ import java.util.*;
 import java.time.*;
 public class ClockTest{
  public static void main(String[] args){
+  assert Plan.bannerOnly(true,false,true);
+  assert !Plan.bannerOnly(false,false,true);
+  assert !Plan.bannerOnly(true,true,true);
+  assert !Plan.bannerOnly(true,false,false);
   TimeZone.setDefault(TimeZone.getTimeZone("Asia/Manila"));
   long start=Plan.start("2027-01-10","09:00");
   assert start==Instant.parse("2027-01-10T01:00:00Z").toEpochMilli();
