@@ -4,17 +4,40 @@ Calendar at mga paalala para sa Ward 6. Isang prototype na gumagana sa browser a
 
 [Web calendar](https://vlad072002.github.io/ClerkCalendar/) · [Download Android APK](https://github.com/Vlad072002/ClerkCalendar/releases/latest/download/ClerkCalendar.apk) · [Gabay sa paggamit](https://github.com/Vlad072002/ClerkCalendar/releases/latest/download/ClerkCalendar-design.pdf)
 
-**v1.1.0** · Walang nakaabang na activities, reminders, o member records sa unang bukas. Sa pag-update mula v1.0, awtomatikong aalisin ang mga orihinal na halimbawa. Mananatili ang mga entry na ginawa, in-edit, o in-import mo. I-install ang update sa ibabaw ng lumang app para manatili ang lokal na data.
+**v1.2.0** · May Family Home Evening (FHE) tile at siyam na pagpipiliang tunog. Walang nakaabang na activities, reminders o member records sa unang bukas.
 
 ![Ward 6 calendar on first launch](docs/calendar.png)
 
 ## Update sa Android
 
-Kung v1.0 ang naka-install, kunin ang v1.1.0 APK sa link sa itaas at i-install ito bilang update. Hindi kailangang i-uninstall ang lumang app.
+Kung v1.1.0 ang gamit mo, pindutin ang **WC → Check for updates → Update now** at kumpirmahin sa Android. Para sa v1.0, i-install ang **ClerkCalendar.apk** sa ibabaw ng regular na app. Huwag mag-uninstall para manatili ang mga naka-save na entry. Hiwalay ang data ng ClerkCalendar Preview.
 
 Simula sa v1.1.0, awtomatikong titingnan ng app ang pinakabagong stable release sa GitHub sa pagbukas o pagbalik sa app, hanggang isang beses kada oras pagkatapos ng matagumpay na check. Kung may mas bagong bersyon, piliin ang **Update now** o **Later**. Ang app ang magda-download at magsusuri ng APK. Kung hingin ng Android, payagan ang ClerkCalendar na magbukas ng installer. Kumpirmahin ang update sa Android.
 
-Upang mag-check agad, pindutin ang **WC**, pagkatapos ang **Check for updates**. Kailangan ng internet para sa update. Walang isinasamang calendar o member data sa request.
+Kailangan ng internet para sa update. Walang isinasamang calendar o member data sa request.
+
+## Family Home Evening at mga tunog
+
+- **Family Home Evening** — Pumili ng petsa at pindutin ang + sa FHE tile para magdagdag ng activity. Puwedeng ulitin linggo-linggo, i-filter, at ibahagi. I-update ang dalawang device bago maglipat ng FHE schedule.
+- **Alarm sounds** — Pakinggan ang apat na piano hymn, apat na orihinal na instrumental, at isang maikling chime. Piliin ang tunog ng bawat grupo sa **Choose sounds by activity**, tapos pindutin ang **Save choices**.
+- **My audio** — Puwedeng gumamit ng isang sariling audio file hanggang 3 MB at 60 segundo. Sa device lang ito itatago.
+- **Android alarms** — Unti-unting lalakas ang ringtone sa unang tatlong segundo. Tahimik pa rin ang banner habang ginagamit ang phone kung naka-on ang **Banner only**.
+
+![Alarm sounds in ClerkCalendar](docs/sounds.png)
+
+| Gamit | Tunog | Pinagmulan |
+|---|---|---|
+| Ward 6 at ordinances | I Need Thee Every Hour | [Waves of Glory, 1905, no. 171](https://hymnary.org/hymn/WoG1905/171) |
+| Sacrament | Sweet Hour of Prayer | [Hallowed Hymns New and Old, 1908, no. 154](https://hymnary.org/hymn/HHNO1908/154) |
+| Calling | Called to Serve | [Primary Song Book, 1920, no. 116](https://archive.org/details/primary-song-book-1920) |
+| Baptism | Still Waters | Original |
+| Relief Society | Kind Hands | Original |
+| Youth, Young Women at YSA | Bright Steps | Original |
+| Elders Quorum | The Spirit of God | [Relief Society Song Book, 1919, no. 38](https://www.hymnwiki.org/wiki/images/3/33/038_The_Spirit_of_God_Like_a_Fire.pdf) |
+| Family Home Evening | Home Together | Original |
+| Opsyonal na chime | Morning Bell | Original |
+
+Ginamit ang [FreePats Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html#UprightKW) para sa bagong piano renditions ng apat na hymn. Ginawa sa Sound ang limang orihinal na tunog.
 
 ## Subukan ang app
 
@@ -62,7 +85,7 @@ The Android build uses PowerShell 7 on Windows, a JDK 21 installation on PATH, A
 ./android/build.ps1
 ```
 
-The build generates a local signing identity on first use. Keep the keystore and its local password file private and backed up. A new signing identity cannot update a copy signed by a different key.
+The build generates a local signing identity on first use. Keep the keystore and its local password file private and backed up. A new signing identity cannot update a copy signed by a different key. To reuse a signing identity from a separate directory, supply its absolute path with `-SigningDirectory`. The build checks the packaged audio paths, compression and file contents before copying the APK.
 
 To run the alarm timing tests with the JDK alone, use the following commands.
 

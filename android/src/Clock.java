@@ -63,10 +63,10 @@ final class Clock {
    if(r.optBoolean("fired")&&snooze==0)continue;
    long start=Plan.start(r.getString("date"),r.getString("time"));
    long when=snooze!=0?snooze:Plan.due(start,r.getLong("added"));
-   entries.add(new Plan.Entry(id(r),r.getString("title")+" · "+format(start,"h:mm a"),when));
+   entries.add(new Plan.Entry(id(r),r.getString("title")+" · "+format(start,"h:mm a"),when,ToneFiles.valid(r.optString("tone","general"))));
   }catch(Exception ignored){}
   long test=db(c).getLong("test",0);
-  if(test>0)entries.add(new Plan.Entry("TEST","ClerkCalendar · Test alarm",test));
+  if(test>0)entries.add(new Plan.Entry("TEST","ClerkCalendar · Test alarm",test,db(c).getString("testTone","general")));
   return entries;
  }
  static String format(long instant,String pattern){return new SimpleDateFormat(pattern,Locale.US).format(new Date(instant));}
@@ -114,7 +114,7 @@ final class Clock {
   for(Plan.Entry row:matches){active.add(row.key);title.add(row.title);}
   update(c,active,0);
   String display=title.toString();
-  db(c).edit().putStringSet("ringing",active).putString("title",display).apply();
+  db(c).edit().putStringSet("ringing",active).putString("title",display).putString("ringTone",matches.get(0).tone).apply();
   schedule(c);return display;
  }
  static void update(Context c,Set<String> keys,long later){

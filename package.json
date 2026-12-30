@@ -1,11 +1,11 @@
 {
   "name": "clerkcalendar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "scripts": {
     "build": "node build.cjs",
     "start": "node preview.cjs",
-    "test": "node empty-start.test.cjs && node testupdate.cjs && node transfer-test.cjs"
+    "test": "node empty-start.test.cjs && node testupdate.cjs && node transfer-test.cjs && node tones.test.cjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",

@@ -17,6 +17,7 @@ function nextMonth(s,n){const d=asDate(first(s));d.setMonth(d.getMonth()+n);retu
 const uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
 const cats={
  ward:['Ward 6','#8059e8','#f0ebff','#6540bf','users'],
+ fhe:['FHE','#dc7246','#ffebdf','#99381b','house-heart'],
  eq:['EQ','#119ba2','#e0f5f5','#096970','users'],
  rs:['Relief Society','#e36c9a','#fce7f1','#a32b67','users'],
  yw:['Young Women','#ee973f','#fff0dd','#a95814','users'],
@@ -30,7 +31,7 @@ const cats={
 };
 const labels={calendar:'Calendar',sacrament:'Sacrament',calling:'Callings',baptism:'Baptisms',ordinance:'Ordinances',audit:'Members Audit'};
 const kinds={activity:'Activity',sacrament:'Sacrament meeting',calling:'Calling',baptism:'Baptism',ordinance:'Ordinance'};
-const groups=['ward','rs','eq','yw','youth','ysa'];
+const groups=['ward','rs','eq','yw','youth','ysa','fhe'];
 const visibleCats=[...groups,'sacrament'];
 const key='clerkcalendar.ward6.v1';
 const dialog=$('#dialog');
@@ -39,7 +40,7 @@ let today=iso(new Date()), month=first(today),selected=today,view='calendar',mod
 const dateOf=n=>shift(today,n);
 const privateItem=e=>!['activity','sacrament'].includes(e.type);
 const cat=e=>e.type==='activity'?e.org:e.type;
-const label=c=>c==='eq'?'EQ · Elders Quorum':c==='ysa'?'Young Single Adults':cats[c][0];
+const label=c=>c==='fhe'?'FHE · Family Home Evening':c==='eq'?'EQ · Elders Quorum':c==='ysa'?'Young Single Adults':cats[c][0];
 const tint=c=>'--dot:'+cats[c][1]+';--soft:'+cats[c][2]+';--ink:'+cats[c][3]+';';
 const nameOf=e=>e.type==='ordinance'?e.ordinance:e.type==='calling'?e.role:e.type==='baptism'?'Baptism':e.type==='sacrament'?'Sacrament Meeting':e.title;
 const cmp=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
@@ -62,10 +63,12 @@ try{
  if(raw===null||saved.length!==events.length)localStorage.setItem(key,JSON.stringify(events))
 }catch{volatile=true}
 const phone=window.WardAndroid;
+/* TONE_PLAYER */
 function syncClock(){
  if(!phone)return;
+ phone.testTone?.(toneChoice("general"));
  const scheduled=events.filter(e=>!e.sample&&!e.done&&e.type!=='audit'&&e.alarm!==false&&e.date>=today);
- phone.sync(JSON.stringify(scheduled.map(e=>({id:e.id,date:e.date,time:e.time,title:privateItem(e)?'Ward 6 · Clerk appointment':nameOf(e)}))))
+ phone.sync(JSON.stringify(scheduled.map(e=>({id:e.id,date:e.date,time:e.time,tone:toneFor(e),title:privateItem(e)?'Ward 6 · Clerk appointment':nameOf(e)}))))
 }
 function clockStatus(){return JSON.parse(phone.status())}
 function clockStrip(){
@@ -78,7 +81,7 @@ function clockSettings(){
  const s=clockStatus();
  const perm=(key,text,yes)=>'<button class="perm" data-act="permission" data-id="'+key+'">'+text+'<span class="'+(yes?'ok':'')+'">'+(yes?'Allowed':'Allow')+ic('chevron-right',16)+'</span></button>';
  const ready=s.enabled&&s.exact&&s.notify;
- modal('Android alarms','<label class="tick"><input id="masterAlarm" type="checkbox" '+(s.enabled?'checked':'')+'>Remind me 1 hour before events</label><p>If you add an event less than an hour ahead, the reminder comes at the start time.</p>'+
+ modal('Android alarms',button('sounds','','Alarm sounds','headphones','fullbutton')+'<label class="tick"><input id="masterAlarm" type="checkbox" '+(s.enabled?'checked':'')+'>Remind me 1 hour before events</label><p>If you add an event less than an hour ahead, the reminder comes at the start time.</p>'+
  '<label class="tick"><input id="bannerOnly" type="checkbox" '+(s.bannerOnly!==false?'checked':'')+'>Banner only while using my phone</label>'+
  '<p>While unlocked, show a quiet notification without opening the app. When locked or the screen is off, ring the alarm.</p>'+
  (s.bannerOnly!==false?perm('banner','Reminder banners',s.banners):'')+
@@ -336,6 +339,7 @@ function sidebar(){
  return '<section class="panel remind"><div class="scenery"><span>TODAY</span><h2>'+weekday(today)+'</h2><p>'+full(today)+'</p></div>'+
  '<div class="inside"><div class="sectionhead"><h3>Clerk reminders</h3>'+(active.length?'<span class="counter">'+active.length+'</span>':'')+'<button class="link" data-act="alerts">View all</button></div>'+
  (list.length?list.map(reminderRow).join(''):'<p class="empty small">No pending reminders.</p>')+'</div></section>'+
+ (view==='calendar'?quickTiles():'')+
  '<section class="panel inside upcoming"><div class="sectionhead"><h3>Upcoming events</h3><button data-act="upcoming" class="link">View all</button></div>'+
  (upcoming.length?upcoming.map(upcomingRow).join(''):'<p class="empty small">No upcoming events in this view.</p>')+'</section>'
 }
@@ -365,7 +369,7 @@ function dayBody(s){
  return '<div class="sectionhead"><h3>'+weekday(s)+', '+md(s)+'</h3><button class="link" data-act="newdate" data-id="'+s+'">'+ic('plus',16)+'Add event</button></div>'+(list.length?agenda(list):'<p class="empty small">No events for this day'+(filter==='all'?'':' in this filter')+'.</p>')
 }
 function modal(title,body,cls=''){
- stopScan();
+ stopScan();stopTones();
  dialog.className=cls;
  dialog.innerHTML='<div class="dhead"><h2 id="dialogTitle">'+esc(title)+'</h2><button class="icon" aria-label="Close" data-act="close">'+ic('x',21)+'</button></div><div class="dbody">'+body+'</div>';
  if(!dialog.open)dialog.showModal();
@@ -492,15 +496,16 @@ function auditEditor(e){
  }
 }
 
-function editor(id='',day=selected,kind){
+function editor(id='',day=selected,kind,preset=''){
  const orig=find(id),type=orig?.type||kind||(view==='calendar'?'activity':view);
  if(type==='audit')return auditEditor(orig);
- const current=orig||{type,date:day,time:type==='ordinance'?'11:00':type==='sacrament'?'09:00':type==='calling'?'10:00':type==='baptism'?'14:00':'18:00',org:groups.includes(filter)?filter:'ward',place:type==='sacrament'?'Chapel':type==='baptism'?'Baptismal Font':'',lead:['baptism','ordinance'].includes(type)?1:0,duration:type==='calling'?30:60};
+ const current=orig||{type,date:day,time:type==='ordinance'?'11:00':type==='sacrament'?'09:00':type==='calling'?'10:00':type==='baptism'?'14:00':'18:00',org:preset||(groups.includes(filter)?filter:'ward'),place:type==='sacrament'?'Chapel':type==='baptism'?'Baptismal Font':'',lead:['baptism','ordinance'].includes(type)?1:0,duration:type==='calling'?30:60};
+ if(!orig&&type==='activity'&&current.org==='fhe')current.title='Family Home Evening';
  const priv=privateItem(current);
  let fields='';
  if(!orig&&view==='calendar')fields+=select('type','Event type',kinds,type);
  if(priv)fields+=note('lock-keyhole','Clerk only. This record stays out of shared schedules. Use sample names in this prototype.');
- if(type==='activity')fields+=field('title','Activity name',current.title,'text',true,'e.g. Family Home Evening')+select('org','Organization',Object.fromEntries(groups.map(c=>[c,label(c)])),current.org);
+ if(type==='activity')fields+=field('title','Activity name',current.title,'text',true,'e.g. Family Home Evening')+select('org','Organization or activity',Object.fromEntries(groups.map(c=>[c,label(c)])),current.org);
  if(priv)fields+=field('member','Member name',current.member,'text',true,'Full name');
  if(type==='ordinance')fields+='<label class="field"><span>Ordinance type</span><input name="ordinance" list="ordTypes" required maxlength="100" placeholder="Choose or enter an ordinance" value="'+esc(current.ordinance)+'"><datalist id="ordTypes"><option value="Confirmation"><option value="Priesthood ordination"><option value="Child blessing"><option value="Baptism"></datalist></label>';
  if(type==='calling')fields+=field('role','Calling',current.role,'text',true,'e.g. Primary Teacher');
@@ -517,6 +522,7 @@ function editor(id='',day=selected,kind){
  fields+='<label class="field"><span>Private notes <span class="opt">(optional)</span></span><textarea rows="2" maxlength="1200" name="notes" placeholder="For the clerk only">'+esc(current.notes)+'</textarea></label>';
  modal((orig?'Edit ':'Add ')+(view==='calendar'&&!orig?'event':kinds[type].toLowerCase()),'<form id="entry">'+fields+'<div class="formfoot">'+button('close','','Cancel')+'<button class="btn primary" type="submit">'+(orig?'Save changes':'Save '+(view==='calendar'?'event':type==='sacrament'?'meeting':type))+'</button></div></form>');
  const form=$('#entry');
+ if(type==='activity'&&!orig)form.elements.org.addEventListener('change',()=>{const f=form.elements;if(f.org.value==='fhe'&&!f.title.value)f.title.value='Family Home Evening';else if(f.org.value!=='fhe'&&f.title.value==='Family Home Evening')f.title.value=''});
  if(['calling','ordinance'].includes(type))wireStatus(form,current);
  const overlap=document.createElement('div');
  form.querySelector('.formfoot').before(overlap);
@@ -584,13 +590,13 @@ function details(id){
 }
 function showReminders(){
  const list=pending(),done=events.filter(e=>privateItem(e)&&e.type!=='audit'&&e.done).reverse();
- modal('Clerk reminders',(phone?button('clock','','Android alarm settings','bell-ring','fullbutton'):'')+note('bell-ring','In-app reminders appear here on the date you set and stay until marked done. For an alert outside the app, open a record and save its calendar alert.')+
+ modal('Clerk reminders',button('sounds','','Alarm sounds','headphones','fullbutton')+(phone?button('clock','','Android alarm settings','bell-ring','fullbutton'):'')+note('bell-ring','In-app reminders appear here on the date you set and stay until marked done. For an alert outside the app, open a record and save its calendar alert.')+
  (list.length?'<h4>Pending · '+list.length+'</h4>'+list.map(reminderRow).join(''):'<p class="empty">All caught up.</p>')+
  (done.length?'<details><summary>Completed ('+done.length+')</summary>'+agenda(done)+'</details>':''))
 }
 function profile(){
  modal('Ward Clerk','<div class="guide"><div class="brand">'+logo+'ClerkCalendar</div><p>Ward 6 · '+(phone?.version?'Android v'+esc(phone.version()):'Interactive prototype')+'</p>'+
- (phone?.checkUpdate?button('update','','Check for updates','download','fullbutton'):'')+
+ button('sounds','','Alarm sounds','headphones','fullbutton')+(phone?.checkUpdate?button('update','','Check for updates','download','fullbutton'):'')+
  (phone?button('clock','','Android alarm settings','bell-ring','fullbutton'):'')+button('transfer','','Import schedule','calendar-plus','fullbutton')+
  '<h3>Gabay sa paggamit</h3><p>Pumili ng petsa sa calendar o gamitin ang <b>Add event</b>. Piliin ang Activity, Sacrament meeting, Calling, Baptism, o Ordinance.</p><p>Sa <b>bell</b> makikita ang mga paalala. Sa Callings, i-check ang <b>Called</b> at <b>Set apart / Blessed</b> kapag nagawa na ang bawat hakbang. Ilagay ang pangalan at petsa, pagkatapos ay <b>Save progress</b>.</p><p>Sa <b>Members Audit</b>, pumili ng <b>Add member</b>. Idagdag ang mga kailangang impormasyon at i-check ang <b>Received</b> kapag natanggap mo na.</p><p>Sa <b>Share schedule</b>, pumili ng petsa at grupo. Hindi kasama ang callings, baptisms, ordinances, members audit, meeting program, at private notes.</p>'+
  note('shield-check','Sa device na ito lang naka-save ang data. Walang login o sync sa ibang device. Gumamit muna ng halimbawang pangalan. Sa APK, i-on ang Android alarms. Sa browser, puwedeng mag-save ng personal calendar alert.')+
@@ -695,6 +701,8 @@ document.addEventListener('click',ev=>{
  case 'alerts':showReminders();return;
  case 'profile':profile();return;
  case 'update':if(phone?.checkUpdate)phone.checkUpdate();return;
+ case 'fhe':editor('',selected,'activity','fhe');return;
+ case 'sounds':soundPanel();return;
  case 'clock':clockSettings();return;
  case 'permission':phone.permission(id);return;
  case 'transfer':transfer();return;

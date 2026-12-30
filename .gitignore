@@ -10,6 +10,8 @@ node_modules/
 icon.png
 android/clerk-local.xml
 android/assets/
+android/packed/
+ClerkCalendar-Preview.html
 android/lib/
 android/res/mipmap-xxxhdpi/
 android/classes/

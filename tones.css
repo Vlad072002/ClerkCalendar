@@ -1,0 +1,93 @@
+.shortcuts{padding:2px 17px;display:block}
+.shortcut,.shortcutBody,.tileHome,.tileSound,.tileAdd,.tToolbar,.tRow,.tIcon,.tKicker,.tControls,.tWave,.tPlay,.tRoute>div,.tActions,.toneDialog .dhead h2{display:flex;align-items:center}
+.shortcutBody{flex:1;min-width:0;gap:12px;justify-content:flex-start;line-height:1.45;padding-block:15px}
+.shortcutBody b,.shortcutBody small{display:block}
+.shortcutBody b{font-size:.94rem}
+.shortcutBody small{font-size:.81rem;color:#656780;font-weight:500}
+.shortcutBody:hover b{color:var(--purple)}
+.tileHome,.tileSound,.tileAdd{justify-content:center;flex:none;width:39px;height:39px;border-radius:13px}
+.tileHome,.tileAdd{background:#ffebdf;color:#ae4822}
+.tileAdd{width:32px;height:32px;border-radius:50%}
+.tileAdd:hover{background:#ffdcc9}
+.tileSound{background:#eee9ff;color:var(--purple)}
+.soundShortcut{width:100%;border-top:1px solid var(--line)}
+.soundShortcut>.ic{margin-left:auto;color:#74758c}
+.toneDialog{width:min(700px,94vw);max-height:94dvh;scrollbar-width:thin;scrollbar-color:#ded9f3 white}
+.toneDialog .dhead{border:0;padding:17px 22px 12px}
+.toneDialog .dhead h2{gap:9px;letter-spacing:-.045em;font-size:1.16rem}
+.toneDialog .dhead h2 svg{width:31px;height:31px}
+.toneDialog .dbody{padding:0 22px 18px}
+.tHero{border-radius:19px;padding:20px 21px 14px;isolation:isolate;position:relative;background:#ebe6ff;overflow:hidden;color:#282149}
+.tHero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#eeeaff 0%,#eeeaffee 28%,#eeeaff00 73%),url(@scene) no-repeat 100% 0/auto 100%}
+.tKicker{font-size:.66rem;letter-spacing:.14em;font-weight:800;gap:7px;color:#644ab9}
+.tHero h3{font-size:clamp(1.15rem,4vw,1.54rem);letter-spacing:-.04em;margin:9px 0 3px;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nowCaption{color:#524970;font-size:.86rem;font-weight:580;text-shadow:0 0 3px #f4edff}
+.tControls{gap:10px;margin-top:16px;border:1px solid #ffffffc0;background:#fffffff2;padding:6px 13px 6px 6px;border-radius:40px;box-shadow:0 4px 14px #644a9a18}
+.tMain,.tNext{width:40px;height:40px;border-radius:50%;background:var(--brand);color:#fff;flex:none}
+.tMain:hover{background:#5435c1}
+.tNext{width:24px;background:none;color:#40316e}
+.tMain svg,.tNext svg,.tPlay svg,#playAll svg{fill:currentColor;stroke-width:1.4}
+.tWave{position:relative;height:35px;flex:1;min-width:0;overflow:hidden}
+.tWave input{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+.tWave:focus-within{outline:2px solid var(--purple);outline-offset:2px}
+#waveBars{flex:1;display:flex;height:100%;align-items:center;gap:2px}
+#waveBars i{border-radius:6px;display:block;flex:1;min-width:0;background:#bbb0eb}
+#tElapsed,.tLength{font-size:.77rem;letter-spacing:-.02em;color:#625b81;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tToolbar{justify-content:space-between;margin:19px 3px 10px}
+.tToolbar h3{font-size:1rem}
+.tToolbar .link{gap:5px}
+.tList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.tRow{border:1px solid #ebebf3;border-radius:14px;background:#fff;min-width:0;width:100%;justify-content:flex-start;padding:10px;gap:9px;text-align:left}
+.tRow[data-current],.tRow:hover{background:var(--soft);border-color:var(--soft)}
+.tRow[data-current]{box-shadow:inset 0 0 0 1.4px var(--dot)}
+.tIcon,.tPlay{flex:none;background:var(--soft);color:var(--ink);width:36px;height:36px;justify-content:center;border-radius:11px}
+.tPlay{border-radius:50%;background:#f5f5fa;width:28px;height:28px;color:#554c78}
+.tRow[data-current] .tIcon,.tRow:hover .tIcon{background:white}
+.tRow[data-current] .tPlay{color:#fff;background:var(--ink)}
+.tCaption{display:block;flex:1;min-width:0}
+.tCaption b,.tCaption small{display:block;overflow-wrap:anywhere;font-size:.86rem;font-weight:720;color:#25243a;letter-spacing:-.023em}
+.tCaption small{font-size:.73rem;color:#62627c;font-weight:510;line-height:1.4;letter-spacing:-.008em}
+.tLength{font-size:.72rem;color:#75728a}
+.tSettings,.tCredits{margin-top:13px;color:#37354e}
+.tSettings{border-top:1px solid var(--line);padding-top:10px;scroll-margin:65px}
+.tSettings summary{display:flex;align-items:center;gap:8px;padding:8px 2px;cursor:pointer;font-weight:660;font-size:.91rem}
+.tSettings summary svg:last-child{margin-left:auto}
+.tSettings[open] summary svg:last-child{transform:rotate(180deg)}
+.tCredits{margin:5px 3px 16px}
+.tCredits summary,.tCredits p,.tSettings p,.tCredits li,#soundStatus,#tMessage{font-size:.82rem;line-height:1.48;color:#65647e}
+.tCredits summary{cursor:pointer;font-weight:550}
+.tSettings p,.tCredits p,#soundStatus:not(:empty),#tMessage:not(:empty){margin:8px 0}
+.tCredits ul{padding-left:20px}
+.tRoutes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tRoute label{font-weight:630;font-size:.82rem}
+.tRoute>div{gap:6px;margin-top:5px}
+.tRoute select{width:100%;min-width:0;height:38px;line-height:1.2;font-size:.87rem;border:1px solid #dcdce7;border-radius:10px;padding:6px;background:white}
+.tRoute .icon{background:#f3f0ff;color:var(--purple);border-radius:50%}
+.tLocal{margin-top:16px;background:var(--wash);padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.tLocal h4{margin:0}
+.tLocal .btn{margin:3px}
+.tActions{justify-content:space-between;gap:10px;margin:16px 0}
+.tReturn{width:100%;background:#f2efff;border:0;color:var(--purple)}
+@media(max-width:760px){
+.shortcuts{order:-1}
+.toneDialog{width:min(550px,100%);max-height:96dvh}
+.toneDialog .dhead{padding:13px 16px 10px}
+.toneDialog .dbody{padding:0 14px calc(20px + env(safe-area-inset-bottom))}
+.tHero{padding:16px 13px 11px}
+.tHero:before{background:linear-gradient(90deg,#eeeaff 0%,#eeeaffec 32%,#eeeaff20 98%),url(@scene) no-repeat 100% 0/auto 100%}
+.tHero h3{max-width:92%}
+.tToolbar{margin:15px 3px 8px}
+.tList,.tRoutes{grid-template-columns:minmax(0,1fr)}
+.tControls{gap:7px;padding-right:10px}
+.tMain{width:37px;height:37px}
+.tCaption b{font-size:.9rem}
+.tCaption small{font-size:.78rem}
+.tRow{gap:11px;padding:8px 10px}
+.tPlay{width:31px;height:31px}
+.tLength{font-size:.77rem}
+#waveBars{gap:1px}
+#waveBars i:nth-child(even){display:none}
+#tElapsed{font-size:.71rem}
+.tList{gap:5px}
+}
+@media(max-width:365px){.tNext{display:none}.tCaption b{font-size:.84rem}.tRow{gap:7px}.tCaption small{font-size:.71rem}}

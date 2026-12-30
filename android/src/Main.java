@@ -64,7 +64,8 @@ public class Main extends Activity {
    public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams params){
     if(picker!=null)picker.onReceiveValue(null);picker=cb;
     Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
-    intent.setType(Arrays.toString(params.getAcceptTypes()).contains("image")?"image/*":"*/*");
+    String accepted=Arrays.toString(params.getAcceptTypes());
+    intent.setType(accepted.contains("image")?"image/*":accepted.contains("audio")?"audio/*":"*/*");
     try{startActivityForResult(intent,12);}catch(Exception e){cb.onReceiveValue(null);picker=null;}
     return true;
    }
@@ -123,6 +124,9 @@ public class Main extends Activity {
   }catch(Exception ex){startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,appUri));}
  }
  public class Bridge{
+  @JavascriptInterface public String readTone(String id){return ToneFiles.read(Main.this,id);}
+  @JavascriptInterface public boolean writeTone(String audio){return ToneFiles.save(Main.this,audio);}
+  @JavascriptInterface public void testTone(String id){Clock.db(Main.this).edit().putString("testTone",ToneFiles.valid(id)).apply();}
   @JavascriptInterface public String version(){return updates.version();}
   @JavascriptInterface public void checkUpdate(){runOnUiThread(()->updates.check(true));}
   @JavascriptInterface public void bannerOnly(boolean on){Clock.db(Main.this).edit().putBoolean("bannerOnly",on).apply();}

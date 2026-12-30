@@ -8,9 +8,10 @@ final class Plan {
   return interactive && !locked && preference;
  }
  static final class Entry {
-  final String key,title;
+  final String key,title,tone;
   final long when;
-  Entry(String key,String title,long when){this.key=key;this.title=title;this.when=when;}
+  Entry(String key,String title,long when){this(key,title,when,"general");}
+  Entry(String key,String title,long when,String tone){this.key=key;this.title=title;this.when=when;this.tone=tone;}
  }
  static long start(String date,String time){
   return LocalDateTime.parse(date+"T"+time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
